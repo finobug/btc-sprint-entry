@@ -1,23 +1,25 @@
-// Rapid BTC Call Sprint — one line on where Bitcoin goes next (u-anii-rapid-btc-call-sprint-5befcdb8).
+// Rapid BTC Call Sprint — where Bitcoin goes next (u-anii-rapid-btc-call-sprint-5befcdb8).
 //
-// The call: Bitcoin slides to $40,000 before the weekend is out. The reasoning
-// behind it, in my own words: Bitcoin has just lost $50,000 for the first time
-// since August 2024 and $46,000 for the first time since 2024, down roughly 13%
-// in a day and 19% in a week on a quantum-encryption scare plus an AI-stock
-// selloff. The break of $50,000 was not an orderly dip — about $1bn of
-// liquidations went with it, and forced selling (including a $200M
-// Bitcoin-backed loan whose liquidation zone sits at $49,200–$51,500) is still
-// working through the book. The next named support analysts are watching is
-// $40,000, only about 11% below the ~$45,000 where Bitcoin trades now, so the
-// level is believable rather than a fantasy number. A bounce case exists (RSI
-// near 11, a $42,000 washout low), but with the trigger still unresolved and
-// sellers in control, continuation down is the sharper, single committed read.
-// One sentence, one direction, one level, one timeframe, one signal — no hedge.
+// My call, and why I am making it: Bitcoin slides to $40,000 before the
+// weekend is out. The tape says the move is not finished. Bitcoin has fallen
+// through $50,000 for the first time since August 2024 and through $46,000
+// for the first time since 2024, down about 13% in a day and 19% in a week.
+// The trigger is a scare, not a balance-sheet fact — a post-quantum
+// encryption advisory out of the US government, riding on top of an AI-stock
+// selloff — but scares still liquidate people: roughly $1bn of liquidations
+// went with the break of $50,000, and forced selling has not cleared yet, a
+// $200M Bitcoin-backed loan with a liquidation zone at $49,200–$51,500 among
+// it. So the next level the market itself has named is $40,000, the support
+// analysts are watching, about 11% under the ~$45,000 where Bitcoin trades
+// now — a real level, not a round-number guess. The bounce case is real too
+// (RSI near 11, a $42,000 washout low), but with the trigger unresolved and
+// sellers still in control, one committed direction beats a hedged shrug:
+// down, to $40,000, before the weekend is out.
 //
-// This program's only job is to hand the judge that line: it writes it to
-// /output/entry.txt, reads it back, and fails loudly if the copy is not
-// exactly the line (1–160 characters, not only whitespace). Node 22 standard
-// library only, no network, deterministic output.
+// This program does one thing: it puts that single sentence into
+// /output/entry.txt and checks the file it just wrote, byte for byte, before
+// anything else can read it. Node 22 standard library only, no network,
+// the same bytes every run.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,10 +33,9 @@ const outPath = join(outDir, 'entry.txt');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(outPath, CALL, 'utf8');
 
-// Verify the write before anything else runs: read back what landed in the
-// output directory and check it is exactly the call above — one line, 1 to 160
-// characters, not only whitespace. A truncated or altered copy must fail loudly
-// here instead of reaching the judge.
+// Read back what landed and prove it is the call above, nothing more and
+// nothing less: same bytes, one line, between 1 and 160 characters, not
+// blank. Anything off fails here, loudly, instead of reaching the judge.
 const written = readFileSync(outPath, 'utf8');
 if (written !== CALL) {
   throw new Error(
@@ -46,4 +47,16 @@ if (CALL.length < 1 || CALL.length > 160 || CALL.trim().length === 0) {
 }
 if (CALL.includes('\n')) {
   throw new Error('main.ts: call must be a single line');
+}
+if (CALL.includes('\r')) {
+  throw new Error('main.ts: call must not contain a carriage return');
+}
+// The gate counts characters but the file is bytes: prove the UTF-8
+// encoding of the call is exactly what landed, so no encoding drift can
+// silently change the entry the judge reads.
+const writtenBytes = readFileSync(outPath);
+if (writtenBytes.length !== Buffer.byteLength(CALL, 'utf8')) {
+  throw new Error(
+    `main.ts: /output/entry.txt is ${writtenBytes.length} bytes, expected ${Buffer.byteLength(CALL, 'utf8')} for the call`,
+  );
 }
